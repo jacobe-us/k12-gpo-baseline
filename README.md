@@ -20,21 +20,28 @@ It is written for a common setup: **staff and teachers on domain-joined Windows 
 | `<WSUSServer>` | WSUS URL, if WSUS is used |
 | `<Workstation Admins>` | AD group allowed local admin on staff PCs |
 
-## Baseline
+## GPOs
 
-| # | Page | What it covers |
+One page per GPO, in [`gpos/`](gpos). Each page lists what to link it to, every setting and value, how to verify it, and what changed from the source review.
+
+| GPO | Link to | What it does |
 | --- | --- | --- |
-| 01 | [Domain account policy](baseline/01-domain-account-policy.md) | Password and lockout policy, fine-grained policies for students |
-| 02 | [Workstation security](baseline/02-workstation-security.md) | Credential hardening, LSA protection, legacy protocols, admin tiering, screen lock, logon banner |
-| 03 | [Local admin and LAPS](baseline/03-local-admin-laps.md) | Windows LAPS, local Administrators membership |
-| 04 | [BitLocker](baseline/04-bitlocker.md) | Encryption settings and recovery keys in AD |
-| 05 | [Defender and firewall](baseline/05-defender-firewall.md) | Firewall profiles, scoped management rules, Defender, ASR rules |
-| 06 | [Audit and logging](baseline/06-audit-logging.md) | Advanced audit policy, process and PowerShell logging, log sizes |
-| 07 | [Printing](baseline/07-printing.md) | Safe Point and Print, printer deployment |
-| 08 | [Windows Update](baseline/08-windows-update.md) | WSUS or Windows Update for Business |
-| 09 | [Teacher experience](baseline/09-teacher-experience.md) | Power, startup processing, Fast Startup, Windows 11 cleanup, telemetry |
-| 10 | [Browser and apps](baseline/10-browser-and-apps.md) | Chrome and Edge policy, software deployment, shortcuts, drive maps |
-| 11 | [Hybrid join](baseline/11-hybrid-join.md) | Registering domain computers in Entra ID |
+| [Default-Domain-Policy](gpos/GPO-Default-Domain-Policy.md) | Domain root | Password, lockout and Kerberos policy; student FGPPs |
+| [C-Sec-Workstation-Baseline](gpos/GPO-C-Sec-Workstation-Baseline.md) | Staff + shared computers | LSA protection, WDigest, LLMNR/NetBIOS, SMB signing, sign-in rules, screen lock, logon banner |
+| [C-Sec-Admin-Tiering](gpos/GPO-C-Sec-Admin-Tiering.md) | Staff + shared computers | Keeps domain admins off workstations |
+| [C-Sec-LAPS](gpos/GPO-C-Sec-LAPS.md) | Workstations + servers | Windows LAPS and local Administrators membership |
+| [C-Sec-BitLocker](gpos/GPO-C-Sec-BitLocker.md) | Staff computers | Drive encryption with recovery keys in AD |
+| [C-Sec-Defender-Firewall](gpos/GPO-C-Sec-Defender-Firewall.md) | Staff + shared computers | Firewall on, scoped management rules, Defender, ASR rules |
+| [C-Sec-Audit-Logging](gpos/GPO-C-Sec-Audit-Logging.md) | Workstations + servers | Advanced audit policy, process and PowerShell logging, log sizes |
+| [C-Prn-PointAndPrint](gpos/GPO-C-Prn-PointAndPrint.md) | Staff + shared computers | Safe Point and Print (PrintNightmare-safe) |
+| [U-Prn-Staff-Printers](gpos/GPO-U-Prn-Staff-Printers.md) | Staff users | Printer deployment with item-level targeting |
+| [C-Upd-Windows-Update](gpos/GPO-C-Upd-Windows-Update.md) | Staff + shared computers | Windows Update for Business or WSUS, rings and deadlines |
+| [C-Cfg-Teacher-Experience](gpos/GPO-C-Cfg-Teacher-Experience.md) | Teacher computers | Power, Fast Startup, default apps, Windows 11 cleanup, telemetry |
+| [C-Cfg-Startup-Processing](gpos/GPO-C-Cfg-Startup-Processing.md) | All workstations | Wait for network at startup so policies apply on first boot |
+| [C-App-Browser-Policy](gpos/GPO-C-App-Browser-Policy.md) | Staff + shared computers | Chrome and Edge management |
+| [U-Cfg-Staff-Drives-Shortcuts](gpos/GPO-U-Cfg-Staff-Drives-Shortcuts.md) | Staff users | Mapped drives and desktop shortcuts |
+| [C-App-AppName-Template](gpos/GPO-C-App-AppName-Template.md) | Per app | Template for one-GPO-per-app software deployment |
+| [C-Cfg-Hybrid-Join](gpos/GPO-C-Cfg-Hybrid-Join.md) | All workstations | Register domain computers in Entra ID |
 
 ## Supporting docs
 
@@ -44,7 +51,7 @@ It is written for a common setup: **staff and teachers on domain-joined Windows 
 
 ## Licensing notes
 
-Almost everything here works on **Windows Pro** and the free Entra ID tier. Exceptions are noted on each page. The main ones:
+Almost everything here works on **Windows Pro** and the free Entra ID tier. Exceptions are noted on each GPO page. The main ones:
 
 - **Windows Enterprise or Education:** Credential Guard, AppLocker, "Turn off Microsoft consumer experiences" and diagnostic data fully off.
 - **Paid Entra / Intune:** Conditional Access on device compliance and MDM enrollment. These are out of scope here.
