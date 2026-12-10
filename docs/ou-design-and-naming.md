@@ -42,23 +42,24 @@ In each GPO, **disable the half you don't use** (GPO Status → *User configurat
 
 ## Suggested GPO set
 
-| GPO | Link to | Baseline page |
+| GPO | Link to | Page |
 | --- | --- | --- |
-| Default Domain Policy (edit in place) | Domain root | [01](../baseline/01-domain-account-policy.md) |
-| `C-Sec-Workstation-Baseline` | Staff Computers, Shared Computers | [02](../baseline/02-workstation-security.md) |
-| `C-Sec-Admin-Tiering` | Staff Computers, Shared Computers | [02](../baseline/02-workstation-security.md) |
-| `C-Sec-LAPS` | Staff Computers, Shared Computers, Servers | [03](../baseline/03-local-admin-laps.md) |
-| `C-Sec-BitLocker` | Staff Computers | [04](../baseline/04-bitlocker.md) |
-| `C-Sec-Defender-Firewall` | Staff Computers, Shared Computers | [05](../baseline/05-defender-firewall.md) |
-| `C-Sec-Audit-Logging` | Staff Computers, Shared Computers, Servers | [06](../baseline/06-audit-logging.md) |
-| `C-Prn-PointAndPrint` | Staff Computers, Shared Computers | [07](../baseline/07-printing.md) |
-| `U-Prn-Staff-Printers` | Staff (users) | [07](../baseline/07-printing.md) |
-| `C-Upd-Windows-Update` | Staff Computers, Shared Computers | [08](../baseline/08-windows-update.md) |
-| `C-Cfg-Teacher-Experience` | Teacher Computers | [09](../baseline/09-teacher-experience.md) |
-| `C-Cfg-Startup-Processing` | Computers OU | [09](../baseline/09-teacher-experience.md) |
-| `C-App-Browser-Policy` | Staff Computers, Shared Computers | [10](../baseline/10-browser-and-apps.md) |
-| `U-Cfg-Staff-Drives-Shortcuts` | Staff (users) | [10](../baseline/10-browser-and-apps.md) |
-| `C-Cfg-Hybrid-Join` | Computers OU | [11](../baseline/11-hybrid-join.md) |
+| Default Domain Policy (edit in place) | Domain root | [GPO-Default-Domain-Policy.md](../gpos/GPO-Default-Domain-Policy.md) |
+| `C-Sec-Workstation-Baseline` | Staff Computers, Shared Computers | [GPO-C-Sec-Workstation-Baseline.md](../gpos/GPO-C-Sec-Workstation-Baseline.md) |
+| `C-Sec-Admin-Tiering` | Staff Computers, Shared Computers | [GPO-C-Sec-Admin-Tiering.md](../gpos/GPO-C-Sec-Admin-Tiering.md) |
+| `C-Sec-LAPS` | Staff Computers, Shared Computers, Servers | [GPO-C-Sec-LAPS.md](../gpos/GPO-C-Sec-LAPS.md) |
+| `C-Sec-BitLocker` | Staff Computers | [GPO-C-Sec-BitLocker.md](../gpos/GPO-C-Sec-BitLocker.md) |
+| `C-Sec-Defender-Firewall` | Staff Computers, Shared Computers | [GPO-C-Sec-Defender-Firewall.md](../gpos/GPO-C-Sec-Defender-Firewall.md) |
+| `C-Sec-Audit-Logging` | Staff Computers, Shared Computers, Servers | [GPO-C-Sec-Audit-Logging.md](../gpos/GPO-C-Sec-Audit-Logging.md) |
+| `C-Prn-PointAndPrint` | Staff Computers, Shared Computers | [GPO-C-Prn-PointAndPrint.md](../gpos/GPO-C-Prn-PointAndPrint.md) |
+| `U-Prn-Staff-Printers` | Staff (users) | [GPO-U-Prn-Staff-Printers.md](../gpos/GPO-U-Prn-Staff-Printers.md) |
+| `C-Upd-Windows-Update` | Staff Computers, Shared Computers | [GPO-C-Upd-Windows-Update.md](../gpos/GPO-C-Upd-Windows-Update.md) |
+| `C-Cfg-Teacher-Experience` | Teacher Computers | [GPO-C-Cfg-Teacher-Experience.md](../gpos/GPO-C-Cfg-Teacher-Experience.md) |
+| `C-Cfg-Startup-Processing` | Computers OU | [GPO-C-Cfg-Startup-Processing.md](../gpos/GPO-C-Cfg-Startup-Processing.md) |
+| `C-App-Browser-Policy` | Staff Computers, Shared Computers | [GPO-C-App-Browser-Policy.md](../gpos/GPO-C-App-Browser-Policy.md) |
+| `U-Cfg-Staff-Drives-Shortcuts` | Staff (users) | [GPO-U-Cfg-Staff-Drives-Shortcuts.md](../gpos/GPO-U-Cfg-Staff-Drives-Shortcuts.md) |
+| `C-App-<AppName>` (one per app) | Staff Computers or a group | [GPO-C-App-AppName-Template.md](../gpos/GPO-C-App-AppName-Template.md) |
+| `C-Cfg-Hybrid-Join` | Computers OU | [GPO-C-Cfg-Hybrid-Join.md](../gpos/GPO-C-Cfg-Hybrid-Join.md) |
 
 ## Security filtering
 
