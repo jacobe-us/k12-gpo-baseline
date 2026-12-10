@@ -12,7 +12,7 @@ Get-GPOReport -All -ReportType Html -Path "C:\GPOBackups\AllGPOs-$(Get-Date -For
 ## 2. Build it unlinked
 
 1. In GPMC, create the GPO under **Group Policy Objects** (not on an OU, so it isn't linked yet).
-2. Configure it from the baseline page, replacing every placeholder.
+2. Configure it from its GPO page, replacing every placeholder.
 3. Disable the unused half (Computer or User configuration).
 4. Add a description: what it does, who owns it and the date.
 
@@ -47,5 +47,5 @@ Get-GPOReport -All -ReportType Html -Path "C:\GPOBackups\AllGPOs-$(Get-Date -For
 | --- | --- |
 | GPO not in `gpresult` | Link enabled? Correct OU? Security filtering (see MS16-072 note)? WMI filter? |
 | GPO applied but setting not in effect | Another GPO winning? Run `gpresult /h` and look at **Winning GPO**. Edition limits (Pro vs Education)? |
-| Software install or drive maps only work on second boot | Apply *Always wait for the network at computer startup and logon* ([09](../baseline/09-teacher-experience.md)). |
+| Software install or drive maps only work on second boot | Apply *Always wait for the network at computer startup and logon* ([C-Cfg-Startup-Processing](../gpos/GPO-C-Cfg-Startup-Processing.md)). |
 | Slow logons | Event Viewer → Applications and Services → Microsoft → Windows → GroupPolicy → Operational. |
