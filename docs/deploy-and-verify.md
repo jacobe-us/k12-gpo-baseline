@@ -5,9 +5,14 @@ Use the same process for every GPO in this baseline.
 ## 1. Back up first
 
 ```powershell
-Backup-GPO -All -Path "C:\GPOBackups\$(Get-Date -Format yyyy-MM-dd)"
-Get-GPOReport -All -ReportType Html -Path "C:\GPOBackups\AllGPOs-$(Get-Date -Format yyyy-MM-dd).html"
+$folder = Join-Path 'C:\GPOBackups' (Get-Date -Format 'yyyyMMdd-HHmmss')
+New-Item -Path $folder -ItemType Directory -ErrorAction Stop | Out-Null
+Backup-GPO -All -Path $folder -ErrorAction Stop |
+    Export-Csv -Path (Join-Path $folder 'manifest.csv') -NoTypeInformation -ErrorAction Stop
+Get-GPOReport -All -ReportType Html -Path (Join-Path $folder 'AllGPOs.html') -ErrorAction Stop
 ```
+
+Use a restricted backup location. Compare the manifest with the expected policy inventory and open the report before proceeding. Record links and filtering separately. Keep backups and reports out of public repositories.
 
 ## 2. Build it unlinked
 
