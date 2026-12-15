@@ -1,16 +1,14 @@
 # K-12 GPO Baseline
 
-A sanitized, vendor-neutral Group Policy baseline for small K-12 schools running Active Directory, usually alongside Microsoft Entra ID (hybrid) and Google Workspace or Microsoft 365.
+I put this together while reviewing Group Policy at a K–8 school. Staff were using domain-joined Windows PCs and most students were on Chromebooks. I wanted to be able to look up a policy, see where it was linked and tell whether it was doing what we expected.
 
-It is written for a common setup: **staff and teachers on domain-joined Windows 10/11**, with students mostly on Chromebooks. It was built by reviewing a real school's GPOs, then keeping what held up, rewriting what was unsafe and adding what was missing. Every site-specific detail has been replaced with a placeholder.
-
-> **This is a starting point, not a drop-in.** Read each page, change the placeholders, link to a pilot OU first, and check the result with `gpresult` before rolling out wider.
+If a policy works in one OU and fails in another, the first thing I check is which GPOs actually applied. Run [gpresult](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult) on the affected PC and a working one. Compare the computer and user results separately.
 
 ## Plan a pilot
 
-1. Map the [OU design](docs/ou-design-and-naming.md) to a pilot computer, a pilot user and an unaffected comparison device.
+1. Replace the placeholders for your domain. Map the [OU design](docs/ou-design-and-naming.md) to a pilot computer, a pilot user and an unaffected comparison device.
 2. Use the [rollout matrix](docs/rollout.md) to identify dependencies. It includes Office LTSC and Google Drive for desktop examples.
-3. Follow [deployment and verification](docs/deploy-and-verify.md) for backup, testing and rollback.
+3. [Back up the policies](docs/deploy-and-verify.md) before you change the links. Microsoft documents the backup path and permissions under [Backup-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/backup-gpo).
 
 For account placement, see [hybrid provisioning](https://github.com/jacobe-us/hybrid-school-user-provisioning-template). For direct-IP queues, see [printer deployment](https://github.com/jacobe-us/gpo-printer-deploy-template).
 
@@ -59,15 +57,14 @@ One page per GPO, in [`gpos/`](gpos). Each page lists what to link it to, every 
 
 ## Licensing notes
 
-Almost everything here works on **Windows Pro** and the free Entra ID tier. Exceptions are noted on each GPO page. The main ones:
+Check the Windows build and edition on your pilot machines. For example, Microsoft lists the updates that affect [AppLocker enforcement](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/requirements-to-use-applocker). For [Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview), decide where the password will be backed up and who needs to retrieve it before you roll out the policy.
 
-- **Windows Enterprise or Education:** Credential Guard, AppLocker, "Turn off Microsoft consumer experiences" and diagnostic data fully off.
-- **Paid Entra / Intune:** Conditional Access on device compliance and MDM enrollment. These are out of scope here.
+This baseline doesn't cover Intune enrollment or Conditional Access.
 
-## Not included on purpose
+## What I left out
 
 - **Student lockdown and lab policies.** Most students in this model are on Chromebooks. Add them if you run shared student Windows PCs.
-- **Internet Explorer Maintenance and IE11 policies.** Windows 10/11 ignores them.
+- **Internet Explorer Maintenance and IE11 policies.** I left legacy browser configuration out of this baseline.
 - **Copies of the Default Domain Policy or Default Domain Controllers Policy.** Edit those in place in each domain; never import them from another domain.
 
 ## Recommended tools
