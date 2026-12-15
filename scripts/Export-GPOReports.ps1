@@ -9,6 +9,7 @@
       - AllGPOs.xml      one XML report with every GPO (best for comparisons)
       - AllGPOs.html     one readable HTML report
       - GPO-List.csv     name, ID, status, created/modified dates and links
+      - Export.log and Backup-Manifest.csv for troubleshooting and reconciliation
       - Backup\          Backup-GPO output (can be imported elsewhere)
 
     The reports contain domain names, OU paths, group names and server names.
@@ -29,37 +30,60 @@ param(
     [string]$SiteName
 )
 
-Import-Module GroupPolicy -ErrorAction Stop
+$ErrorActionPreference = 'Stop'
 
-$domain = (Get-ADDomain -ErrorAction SilentlyContinue).DNSRoot
-if (-not $domain) { $domain = $env:USERDNSDOMAIN }
-if (-not $SiteName) { $SiteName = $domain }
-
-$stamp  = Get-Date -Format "yyyy-MM-dd"
-$outDir = Join-Path $OutputRoot "$SiteName-$stamp"
-$backup = Join-Path $outDir "Backup"
-New-Item -ItemType Directory -Path $backup -Force | Out-Null
-
-Write-Host "Exporting GPO reports for $domain to $outDir"
-
-Get-GPOReport -All -ReportType Xml  -Path (Join-Path $outDir "AllGPOs.xml")
-Get-GPOReport -All -ReportType Html -Path (Join-Path $outDir "AllGPOs.html")
-
-# Summary list with links
-[xml]$all = Get-Content (Join-Path $outDir "AllGPOs.xml") -Raw
-$rows = foreach ($gpo in $all.report.GPO) {
-    [pscustomobject]@{
-        Name     = $gpo.Name
-        Id       = $gpo.Identifier.Identifier.'#text'
-        Created  = $gpo.CreatedTime
-        Modified = $gpo.ModifiedTime
-        Computer = $gpo.Computer.Enabled
-        User     = $gpo.User.Enabled
-        Links    = (@($gpo.LinksTo) | ForEach-Object { "$($_.SOMPath) [Enabled=$($_.Enabled)]" }) -join "; "
-    }
+function Test-ExportInventory {
+    param([string[]]$ReportIds, [string[]]$BackupIds)
+    if (!$ReportIds.Count -or $ReportIds.Count -ne $BackupIds.Count) { return $false }
+    $expected = @($ReportIds | ForEach-Object { ([guid]$_).ToString() } | Sort-Object -Unique)
+    $actual = @($BackupIds | ForEach-Object { ([guid]$_).ToString() } | Sort-Object -Unique)
+    if ($expected.Count -ne $ReportIds.Count -or $actual.Count -ne $BackupIds.Count) { return $false }
+    return ($expected -join ',') -eq ($actual -join ',')
 }
-$rows | Sort-Object Name | Export-Csv (Join-Path $outDir "GPO-List.csv") -NoTypeInformation
 
-Backup-GPO -All -Path $backup | Out-Null
+Import-Module GroupPolicy -ErrorAction Stop
+$domain = $env:USERDNSDOMAIN
+if (Get-Command Get-ADDomain -ErrorAction SilentlyContinue) {
+    $domain = (Get-ADDomain -ErrorAction Stop).DNSRoot
+}
+if (!$domain) { throw 'Unable to determine domain. Check the domain session or install the AD module.' }
+if (!$SiteName) { $SiteName = $domain }
+if ($SiteName.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { throw 'Invalid site label.' }
+$stamp = Get-Date -Format 'yyyy-MM-dd-HHmmss-fff'
+$outDir = Join-Path $OutputRoot "$SiteName-$stamp"
+New-Item -ItemType Directory -Path $outDir -ErrorAction Stop | Out-Null
+$backup = Join-Path $outDir "Backup"
+Start-Transcript -Path (Join-Path $outDir 'Export.log') -ErrorAction Stop | Out-Null
+try {
+    New-Item -ItemType Directory -Path $backup | Out-Null
 
-Write-Host ("Done. {0} GPOs exported." -f @($rows).Count)
+    Write-Host "Exporting GPO reports for $domain to $outDir"
+
+    Get-GPOReport -Domain $domain -All -ReportType Xml  -Path (Join-Path $outDir "AllGPOs.xml")
+    Get-GPOReport -Domain $domain -All -ReportType Html -Path (Join-Path $outDir "AllGPOs.html")
+
+    # Summary list with links
+    [xml]$all = Get-Content (Join-Path $outDir "AllGPOs.xml") -Raw
+    $rows = foreach ($gpo in $all.SelectNodes("/*/*[local-name()='GPO']")) {
+        [pscustomobject]@{
+            Name     = $gpo.Name
+            Id       = $gpo.SelectSingleNode("./*[local-name()='Identifier']/*[local-name()='Identifier']").InnerText
+            Created  = $gpo.CreatedTime
+            Modified = $gpo.ModifiedTime
+            Computer = $gpo.Computer.Enabled
+            User     = $gpo.User.Enabled
+            Links    = (@($gpo.LinksTo) | ForEach-Object { "$($_.SOMPath) [Enabled=$($_.Enabled)]" }) -join "; "
+        }
+    }
+    $rows | Sort-Object Name | Export-Csv (Join-Path $outDir "GPO-List.csv") -NoTypeInformation
+
+    $backups = @(Backup-GPO -Domain $domain -All -Path $backup)
+    $backups | Select-Object GpoId,Id,DisplayName,CreationTime | Export-Csv (Join-Path $outDir 'Backup-Manifest.csv') -NoTypeInformation
+    if (!(Test-ExportInventory -ReportIds @($rows | ForEach-Object { $_.Id }) -BackupIds @($backups.GpoId))) {
+        throw 'Backup inventory differs from the XML report. Review the partial export and retry.'
+    }
+
+    Write-Host ("Done. {0} GPOs exported." -f @($rows).Count)
+} finally {
+    Stop-Transcript | Out-Null
+}
