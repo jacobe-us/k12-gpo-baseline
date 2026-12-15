@@ -6,6 +6,14 @@ It is written for a common setup: **staff and teachers on domain-joined Windows 
 
 > **This is a starting point, not a drop-in.** Read each page, change the placeholders, link to a pilot OU first, and check the result with `gpresult` before rolling out wider.
 
+## Plan a pilot
+
+1. Map the [OU design](docs/ou-design-and-naming.md) to a pilot computer, a pilot user and an unaffected comparison device.
+2. Use the [rollout matrix](docs/rollout.md) to identify dependencies. It includes Office LTSC and Google Drive for desktop examples.
+3. Follow [deployment and verification](docs/deploy-and-verify.md) for backup, testing and rollback.
+
+For account placement, see [hybrid provisioning](https://github.com/jacobe-us/hybrid-school-user-provisioning-template). For direct-IP queues, see [printer deployment](https://github.com/jacobe-us/gpo-printer-deploy-template).
+
 ## Placeholders
 
 | Placeholder | Replace with |
