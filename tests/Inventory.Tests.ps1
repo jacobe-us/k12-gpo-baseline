@@ -35,3 +35,36 @@ Describe 'Report and backup reconciliation' {
         { Test-ExportInventory @('bad-id') @($a) } | Should -Throw
     }
 }
+
+Describe 'Export folder state' {
+    BeforeAll {
+        # Stand-ins for the RSAT commands so the script runs without a domain.
+        function Get-GPOReport { param($Domain, [switch]$All, $ReportType, $Path) }
+        function Backup-GPO { param($Domain, [switch]$All, $Path) }
+        function Get-ADDomain {}
+        $script:export = Join-Path $PSScriptRoot '../scripts/Export-GPOReports.ps1'
+    }
+    BeforeEach {
+        Mock Import-Module {}
+        Mock Start-Transcript {}
+        Mock Stop-Transcript {}
+        Mock Get-ADDomain { [pscustomobject]@{ DNSRoot = 'example.test' } }
+        Mock Get-GPOReport {
+            if ($ReportType -eq 'Xml') {
+                Set-Content -LiteralPath $Path -Value "<report><GPO><Identifier><Identifier>{00000000-0000-0000-0000-000000000001}</Identifier></Identifier><Name>Test</Name></GPO></report>"
+            } else { Set-Content -LiteralPath $Path -Value '<html/>' }
+        }
+    }
+    It 'removes the incomplete marker only after the IDs match' {
+        Mock Backup-GPO { [pscustomobject]@{ GpoId = '{00000000-0000-0000-0000-000000000001}'; Id = [guid]::NewGuid(); DisplayName = 'Test'; CreationTime = Get-Date } }
+        $root = Join-Path $TestDrive 'ok'
+        & $script:export -OutputRoot $root -SiteName 'Lab'
+        @(Get-ChildItem $root -Recurse -Filter 'EXPORT-INCOMPLETE.txt').Count | Should -Be 0
+    }
+    It 'leaves the marker when the backup fails partway' {
+        Mock Backup-GPO { throw 'Simulated backup failure' }
+        $root = Join-Path $TestDrive 'partial'
+        { & $script:export -OutputRoot $root -SiteName 'Lab' } | Should -Throw
+        @(Get-ChildItem $root -Recurse -Filter 'EXPORT-INCOMPLETE.txt').Count | Should -Be 1
+    }
+}

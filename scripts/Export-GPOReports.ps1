@@ -11,6 +11,7 @@
       - GPO-List.csv     name, ID, status, created/modified dates and links
       - Export.log and Backup-Manifest.csv for troubleshooting and reconciliation
       - Backup\          Backup-GPO output (can be imported elsewhere)
+    A folder that still holds EXPORT-INCOMPLETE.txt stopped partway. Don't use it.
 
     The reports contain domain names, OU paths, group names and server names.
     Sanitize them before sharing outside your organization.
@@ -53,6 +54,9 @@ $stamp = Get-Date -Format 'yyyy-MM-dd-HHmmss-fff'
 $outDir = Join-Path $OutputRoot "$SiteName-$stamp"
 New-Item -ItemType Directory -Path $outDir -ErrorAction Stop | Out-Null
 $backup = Join-Path $outDir "Backup"
+# Removed only after every check passes, so a stopped export stays labeled.
+$incomplete = Join-Path $outDir 'EXPORT-INCOMPLETE.txt'
+Set-Content -LiteralPath $incomplete -Value 'This export did not finish. See Export.log. Do not use it for comparison or restore.' -ErrorAction Stop
 Start-Transcript -Path (Join-Path $outDir 'Export.log') -ErrorAction Stop | Out-Null
 try {
     New-Item -ItemType Directory -Path $backup | Out-Null
@@ -83,6 +87,7 @@ try {
         throw 'Backup inventory differs from the XML report. Review the partial export and retry.'
     }
 
+    Remove-Item -LiteralPath $incomplete -ErrorAction Stop
     Write-Host ("Done. {0} GPOs exported." -f @($rows).Count)
 } finally {
     Stop-Transcript | Out-Null
