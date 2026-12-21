@@ -18,7 +18,7 @@ For account placement, see [hybrid provisioning](https://github.com/jacobe-us/hy
 | --- | --- |
 | `<DOMAIN>` | NetBIOS domain name, e.g. `SCHOOL` |
 | `<domain.fqdn>` | AD DNS domain, e.g. `school.local` |
-| `<emaildomain>` | Google Workspace or M365 domain, e.g. `school.org` |
+| `<emaildomain>` | Google Workspace or M365 domain, e.g. `school.example` |
 | `<OU-Root>` | Top OU for the school's objects |
 | `<PrintServer>` | FQDN of the print server |
 | `<FileServer>` | FQDN of the file server |
@@ -72,3 +72,9 @@ This baseline doesn't cover Intune enrollment or Conditional Access.
 - [Microsoft Security Compliance Toolkit](https://www.microsoft.com/en-us/download/details.aspx?id=55319): Microsoft's security baselines and Policy Analyzer for comparing GPOs.
 - [PingCastle](https://www.pingcastle.com/) or [Purple Knight](https://www.purple-knight.com/): AD security health scans.
 - [CISA CSET](https://www.cisa.gov/downloading-and-installing-cset): free self-assessment against NIST CSF and CIS Controls.
+
+## Why compare the policy IDs?
+
+Say the report lists policies A and B, but the backup contains A twice. Both counts are two. Comparing the IDs catches the missing policy. That’s why the export checks both lists.
+
+Run `Invoke-Pester ./tests` with Pester 5. The [inventory tests](tests/Inventory.Tests.ps1) use made-up IDs. A match still leaves two things to check in the lab. Can you restore the backup, and did the pilot PC apply the right settings?

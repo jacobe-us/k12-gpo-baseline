@@ -74,7 +74,7 @@ Use Group Policy Preferences rather than Restricted Groups, which *replaces* the
 ## Verify
 
 - On the pilot machine: `Invoke-LapsPolicyProcessing`, then check *Event Viewer → Applications and Services Logs → Microsoft → Windows → LAPS → Operational* for event 10020 (password updated).
-- From an admin PC: `Get-LapsADPassword -Identity PC-NAME -AsPlainText` returns a password and expiry.
+- From an authorized admin PC, run `Get-LapsADPassword -Identity PC-NAME -ErrorAction Stop | Select-Object ComputerName, PasswordUpdateTime, ExpirationTimestamp, DecryptionStatus, @{Name='PasswordReturned';Expression={$null -ne $_.Password}}`. Check the computer, timestamps and whether a password came back. If the password is encrypted, check decryption status too. Keep passwords out of tickets and transcripts.
 - `net localgroup Administrators` on the pilot shows `<DOMAIN>\<Workstation Admins>`.
 
 ## Changed from the source review

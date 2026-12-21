@@ -1,0 +1,12 @@
+
+
+# Local records and exports
+private/
+exports/
+*.zip
+*.csv
+Backup/
+*.xml
+*.html
+*.pol
+*.log
