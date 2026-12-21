@@ -28,4 +28,10 @@ Describe 'Report and backup reconciliation' {
         Test-ExportInventory @($a) @($b) | Should -BeFalse
         Test-ExportInventory @() @() | Should -BeFalse
     }
+    It 'rejects a duplicate in the source even when the backup matches' {
+        Test-ExportInventory @($a,$a) @($a,$a) | Should -BeFalse
+    }
+    It 'stops on a malformed identifier' {
+        { Test-ExportInventory @('bad-id') @($a) } | Should -Throw
+    }
 }

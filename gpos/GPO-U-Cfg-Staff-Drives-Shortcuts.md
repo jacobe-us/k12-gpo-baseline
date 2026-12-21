@@ -6,7 +6,7 @@
 | **Link to** | Staff (user OU) |
 | **GPO status** | Computer configuration settings disabled |
 | **Licensing** | Any |
-| **Replaces (source review)** | Shared Drives, Deploy General Shortcuts, Sharepoint Shortcut, Shortcuts - Everyone, WDTECH Shortcut |
+| **Replaces (source review)** | Shared Drives, Deploy General Shortcuts, Sharepoint Shortcut, Shortcuts - Everyone, Support shortcut |
 
 One user GPO for mapped drives and desktop shortcuts, with item-level targeting by group instead of one GPO per department.
 
